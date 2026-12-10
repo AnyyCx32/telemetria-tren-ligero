@@ -16,7 +16,8 @@ const { crearAlmacen } = require("./almacen");
 
 // Hash SHA-256 del token de ingesta. El token NO está en el repositorio (solo en la pasarela).
 // Se puede sustituir con la variable INGESTA_TOKEN_SHA256 (varios separados por comas).
-const HASH_TOKEN_POR_OMISION = "7ba1d1eb443e486daa698fb79d5f8ad5c66b707d8f286c360d943b4856b2d3cb";
+// Sin token predefinido: toda ingesta requiere configuración privada en Render.
+const HASH_TOKEN_POR_OMISION = "";
 const MAX_LOTE = 200;
 const PASARELA_CADUCA_MS = 20000;   // sin latido en 20 s -> pasarela desconectada
 
