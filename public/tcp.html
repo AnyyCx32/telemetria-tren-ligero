@@ -91,6 +91,7 @@ fetch("datos/ruta_tren_ligero.json").then(r => r.json()).then(d => {
 }).catch(() => {});
 const trayecto = L.polyline([], { color: "#6A0032", weight: 4 }).addTo(mapa);
 const marcador = L.circleMarker([0, 0], { radius: 9, color: "#fff", weight: 2, fillColor: "#6A0032", fillOpacity: 1 });
+const otros = L.layerGroup().addTo(mapa);   // última posición de los demás nodos (otras corridas)
 let corrida = null, ultimoId = 0, datos = [], ajustado = false, temporizador = null, ocupado = false;
 let desfaseReloj = 0;   // servidor - navegador (ms), estimado con /api/v2/salud
 
@@ -162,6 +163,13 @@ async function ciclo() {
       }
       const est = await getJSON("/api/v2/estado");
       const ahora = est.ahora_ms;
+      otros.clearLayers();
+      for (const n of est.nodos) {
+        if (n.corrida === corrida || n.lat == null || ahora - n.guardado_ms > 120000) continue;   // solo nodos con datos en los últimos 2 min
+        L.circleMarker([n.lat, n.lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#1565c0", fillOpacity: .9 })
+          .bindTooltip(`Tren ${n.tren} · nodo ${n.nodo} · ${n.corrida}${n.simulado ? " (SIM)" : ""}<br>${n.vel_kmh >= 0 ? n.vel_kmh.toFixed(1) + " km/h" : "sin dato"}`)
+          .on("click", () => cambiarCorrida(n.corrida)).addTo(otros);
+      }
       const nodo = est.nodos.find(n => n.corrida === corrida) || datos[datos.length - 1];
       if (nodo) {
         const edad = (ahora - nodo.guardado_ms) / 1000;
