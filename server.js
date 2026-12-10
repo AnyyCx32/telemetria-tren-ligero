@@ -15,9 +15,6 @@ const { generarMockTelemetry } = require("./test-data/mockTelemetry");
 app.use(cors());
 app.use(express.static(path.join(__dirname, "public")));
 
-// API v2 (sprint TCP): pasarela TCP -> HTTPS -> almacenamiento -> interfaz /tcp.html. No altera las rutas ThingSpeak.
-require("./tcp_v2").montar(app);
-
 // =================== CONFIG ===================
 
 // Construir array de canales desde variables de entorno
